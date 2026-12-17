@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Statecraft</string>
+    <string name="republic_subtitle">REPUBLIC OF AURELIA • EXECUTIVE DESK</string>
+    <string name="auth_headline">Take Command of the Republic</string>
+    <string name="auth_subcopy">Sign bills with the presidential seal, answer urgent hotline crises, balance the national ledger, and campaign across six regions. Sign in to sync your administrations and Hall of Fame legacy.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="inauguration_title">Oath of Office</string>
+    <string name="inauguration_cta">Take the Oath &amp; Enter Oval Office</string>
+    <string name="resume_career_cta">Resume Administration</string>
+    <string name="cloud_save_cta">Save to Cloud</string>
+    <string name="hall_of_fame_title">Presidential Hall of Fame</string>
+    <string name="empty_hall_of_fame">Complete a presidential term or election cycle to archive your historical legacy here.</string>
+</resources>

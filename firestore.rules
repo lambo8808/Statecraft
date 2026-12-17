@@ -1,0 +1,203 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny everything unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidParty(party) {
+      return party is string && party in ['REFORMIST', 'CENTRIST', 'CONSERVATIVE'];
+    }
+
+    function isValidAdvisor(advisor) {
+      return advisor is string && advisor in ['ECONOMIST', 'STRATEGIST', 'DIPLOMAT'];
+    }
+
+    function isValidCareerStatus(status) {
+      return status is string && status in ['ACTIVE', 'CONCLUDED'];
+    }
+
+    function isValidGrade(grade) {
+      return grade is string && grade in ['S', 'A', 'B', 'C', 'D'];
+    }
+
+    function isValidRegionSupport(m) {
+      return m is map &&
+        m.keys().hasOnly(['north_belt', 'capital_metro', 'heartland', 'sunbelt_coast', 'mountain_west', 'southern_ports']) &&
+        m.keys().hasAll(['north_belt', 'capital_metro', 'heartland', 'sunbelt_coast', 'mountain_west', 'southern_ports']) &&
+        m.north_belt is number && m.north_belt >= 0 && m.north_belt <= 100 &&
+        m.capital_metro is number && m.capital_metro >= 0 && m.capital_metro <= 100 &&
+        m.heartland is number && m.heartland >= 0 && m.heartland <= 100 &&
+        m.sunbelt_coast is number && m.sunbelt_coast >= 0 && m.sunbelt_coast <= 100 &&
+        m.mountain_west is number && m.mountain_west >= 0 && m.mountain_west <= 100 &&
+        m.southern_ports is number && m.southern_ports >= 0 && m.southern_ports <= 100;
+    }
+
+    function isValidBudgetRates(m) {
+      return m is map &&
+        m.keys().hasOnly(['taxRate', 'defense', 'healthcare', 'infrastructure', 'education', 'energy']) &&
+        m.keys().hasAll(['taxRate', 'defense', 'healthcare', 'infrastructure', 'education', 'energy']) &&
+        m.taxRate is number && m.taxRate >= 10 && m.taxRate <= 55 &&
+        m.defense is number && m.defense >= 0 && m.defense <= 100 &&
+        m.healthcare is number && m.healthcare >= 0 && m.healthcare <= 100 &&
+        m.infrastructure is number && m.infrastructure >= 0 && m.infrastructure <= 100 &&
+        m.education is number && m.education >= 0 && m.education <= 100 &&
+        m.energy is number && m.energy >= 0 && m.energy <= 100;
+    }
+
+    function isValidCareerSnapshot(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.presidentName is string && data.presidentName.size() >= 1 && data.presidentName.size() <= 60 &&
+        isValidParty(data.party) &&
+        isValidAdvisor(data.advisor) &&
+        isValidCareerStatus(data.status) &&
+        data.termNumber is int && data.termNumber >= 1 && data.termNumber <= 2 &&
+        data.currentWeek is int && data.currentWeek >= 1 && data.currentWeek <= 208 &&
+        data.approval is number && data.approval >= 0 && data.approval <= 100 &&
+        data.treasuryBillions is number && data.treasuryBillions >= -5000 && data.treasuryBillions <= 5000 &&
+        data.gdpGrowth is number && data.gdpGrowth >= -15 && data.gdpGrowth <= 15 &&
+        data.inflation is number && data.inflation >= -5 && data.inflation <= 25 &&
+        data.unemployment is number && data.unemployment >= 1 && data.unemployment <= 30 &&
+        data.stability is number && data.stability >= 0 && data.stability <= 100 &&
+        data.congressSupport is number && data.congressSupport >= 0 && data.congressSupport <= 100 &&
+        data.internationalStanding is number && data.internationalStanding >= 0 && data.internationalStanding <= 100 &&
+        data.politicalCapital is int && data.politicalCapital >= 0 && data.politicalCapital <= 100 &&
+        data.campaignFunds is number && data.campaignFunds >= 0 && data.campaignFunds <= 500 &&
+        data.peakApproval is number && data.peakApproval >= 0 && data.peakApproval <= 100 &&
+        data.billsSignedCount is int && data.billsSignedCount >= 0 && data.billsSignedCount <= 500 &&
+        data.billsVetoedCount is int && data.billsVetoedCount >= 0 && data.billsVetoedCount <= 500 &&
+        data.crisesResolvedCount is int && data.crisesResolvedCount >= 0 && data.crisesResolvedCount <= 500 &&
+        data.electionsWon is int && data.electionsWon >= 0 && data.electionsWon <= 2 &&
+        data.activePolicyIds is list && data.activePolicyIds.size() <= 30 &&
+        (data.activePolicyIds.size() == 0 || (data.activePolicyIds[0] is string && data.activePolicyIds[0].size() <= 64)) &&
+        isValidRegionSupport(data.regionSupport) &&
+        isValidBudgetRates(data.budgetRates);
+    }
+
+    function isValidLegacyRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.presidentName is string && data.presidentName.size() >= 1 && data.presidentName.size() <= 60 &&
+        isValidParty(data.party) &&
+        data.termsServed is int && data.termsServed >= 1 && data.termsServed <= 2 &&
+        data.electionsWon is int && data.electionsWon >= 0 && data.electionsWon <= 2 &&
+        data.peakApproval is number && data.peakApproval >= 0 && data.peakApproval <= 100 &&
+        data.finalApproval is number && data.finalApproval >= 0 && data.finalApproval <= 100 &&
+        data.finalGdpGrowth is number && data.finalGdpGrowth >= -15 && data.finalGdpGrowth <= 15 &&
+        data.finalInflation is number && data.finalInflation >= -5 && data.finalInflation <= 25 &&
+        data.billsSignedCount is int && data.billsSignedCount >= 0 && data.billsSignedCount <= 500 &&
+        data.crisesResolvedCount is int && data.crisesResolvedCount >= 0 && data.crisesResolvedCount <= 500 &&
+        data.legacyScore is int && data.legacyScore >= 0 && data.legacyScore <= 1000 &&
+        isValidGrade(data.legacyGrade) &&
+        data.legacyTitle is string && data.legacyTitle.size() >= 1 && data.legacyTitle.size() <= 80 &&
+        data.outcome is string && data.outcome.size() >= 1 && data.outcome.size() <= 80;
+    }
+
+    match /users/{userId}/careers/{careerId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(careerId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(careerId) &&
+        incoming().keys().hasAll([
+          'userId', 'presidentName', 'party', 'advisor', 'status',
+          'termNumber', 'currentWeek', 'approval', 'treasuryBillions',
+          'gdpGrowth', 'inflation', 'unemployment', 'stability',
+          'congressSupport', 'internationalStanding', 'politicalCapital',
+          'campaignFunds', 'peakApproval', 'billsSignedCount',
+          'billsVetoedCount', 'crisesResolvedCount', 'electionsWon',
+          'activePolicyIds', 'regionSupport', 'budgetRates',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'presidentName', 'party', 'advisor', 'status',
+          'termNumber', 'currentWeek', 'approval', 'treasuryBillions',
+          'gdpGrowth', 'inflation', 'unemployment', 'stability',
+          'congressSupport', 'internationalStanding', 'politicalCapital',
+          'campaignFunds', 'peakApproval', 'billsSignedCount',
+          'billsVetoedCount', 'crisesResolvedCount', 'electionsWon',
+          'activePolicyIds', 'regionSupport', 'budgetRates',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidCareerSnapshot(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(careerId) &&
+        isValidCareerSnapshot(incoming(), userId) &&
+        existing().status == 'ACTIVE' &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        (
+          // Action 1: Checkpoint save during active term
+          (incoming().status == 'ACTIVE' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'termNumber', 'currentWeek', 'approval', 'treasuryBillions',
+              'gdpGrowth', 'inflation', 'unemployment', 'stability',
+              'congressSupport', 'internationalStanding', 'politicalCapital',
+              'campaignFunds', 'peakApproval', 'billsSignedCount',
+              'billsVetoedCount', 'crisesResolvedCount', 'electionsWon',
+              'activePolicyIds', 'regionSupport', 'budgetRates', 'updatedAt'
+            ])) ||
+          // Action 2: Conclude term (terminal state lock)
+          (incoming().status == 'CONCLUDED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'termNumber', 'currentWeek', 'approval', 'treasuryBillions',
+              'gdpGrowth', 'inflation', 'unemployment', 'stability',
+              'congressSupport', 'internationalStanding', 'politicalCapital',
+              'campaignFunds', 'peakApproval', 'billsSignedCount',
+              'billsVetoedCount', 'crisesResolvedCount', 'electionsWon',
+              'activePolicyIds', 'regionSupport', 'budgetRates', 'updatedAt'
+            ]))
+        );
+    }
+
+    match /users/{userId}/legacyRecords/{recordId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(recordId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(recordId) &&
+        incoming().keys().hasAll([
+          'userId', 'presidentName', 'party', 'termsServed', 'electionsWon',
+          'peakApproval', 'finalApproval', 'finalGdpGrowth', 'finalInflation',
+          'billsSignedCount', 'crisesResolvedCount', 'legacyScore',
+          'legacyGrade', 'legacyTitle', 'outcome', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'presidentName', 'party', 'termsServed', 'electionsWon',
+          'peakApproval', 'finalApproval', 'finalGdpGrowth', 'finalInflation',
+          'billsSignedCount', 'crisesResolvedCount', 'legacyScore',
+          'legacyGrade', 'legacyTitle', 'outcome', 'createdAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        isValidLegacyRecord(incoming(), userId);
+
+      // Historical Hall of Fame records are immutable once archived
+      allow update: if false;
+    }
+  }
+}

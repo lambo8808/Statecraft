@@ -1,0 +1,6 @@
+{
+  "name": "Statecraft",
+  "description": "Real-time modern presidential republic simulator featuring live policy decisions, national budgeting, election campaigns, and cloud-saved presidential careers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

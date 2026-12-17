@@ -1,0 +1,255 @@
+{
+  "entities": {
+    "CareerSnapshot": {
+      "title": "CareerSnapshot",
+      "description": "Cloud-saved state of an active or concluded presidential administration in the Republic of Aurelia.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "presidentName": {
+          "type": "string",
+          "description": "Player-chosen President name (1-60 chars)."
+        },
+        "party": {
+          "type": "string",
+          "enum": ["REFORMIST", "CENTRIST", "CONSERVATIVE"],
+          "description": "Political party alignment."
+        },
+        "advisor": {
+          "type": "string",
+          "enum": ["ECONOMIST", "STRATEGIST", "DIPLOMAT"],
+          "description": "Chief advisor / running mate specialty."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "CONCLUDED"],
+          "description": "Administration lifecycle status; locked once CONCLUDED."
+        },
+        "termNumber": {
+          "type": "integer",
+          "description": "Presidential term number (1 or 2)."
+        },
+        "currentWeek": {
+          "type": "integer",
+          "description": "Current simulated week within the 4-year term (1-208)."
+        },
+        "approval": {
+          "type": "number",
+          "description": "National job approval rating (0-100)."
+        },
+        "treasuryBillions": {
+          "type": "number",
+          "description": "Federal reserve/treasury balance in billions (-5000 to 5000)."
+        },
+        "gdpGrowth": {
+          "type": "number",
+          "description": "Annualized GDP growth percentage (-15 to 15)."
+        },
+        "inflation": {
+          "type": "number",
+          "description": "Annualized inflation rate percentage (-5 to 25)."
+        },
+        "unemployment": {
+          "type": "number",
+          "description": "National unemployment percentage (1 to 30)."
+        },
+        "stability": {
+          "type": "number",
+          "description": "Civic stability and institutional trust (0-100)."
+        },
+        "congressSupport": {
+          "type": "number",
+          "description": "Legislative coalition support in Congress (0-100)."
+        },
+        "internationalStanding": {
+          "type": "number",
+          "description": "Global diplomatic credibility (0-100)."
+        },
+        "politicalCapital": {
+          "type": "integer",
+          "description": "Spendable executive leverage (0-100)."
+        },
+        "campaignFunds": {
+          "type": "number",
+          "description": "Campaign war chest in millions (0-500)."
+        },
+        "peakApproval": {
+          "type": "number",
+          "description": "Highest approval achieved during this presidency (0-100)."
+        },
+        "billsSignedCount": {
+          "type": "integer",
+          "description": "Total bills signed into law (0-500)."
+        },
+        "billsVetoedCount": {
+          "type": "integer",
+          "description": "Total bills vetoed (0-500)."
+        },
+        "crisesResolvedCount": {
+          "type": "integer",
+          "description": "Total breaking crises resolved (0-500)."
+        },
+        "electionsWon": {
+          "type": "integer",
+          "description": "Presidential re-elections won (0-2)."
+        },
+        "activePolicyIds": {
+          "type": "array",
+          "description": "List of enacted policy identifiers (max 30)."
+        },
+        "regionSupport": {
+          "type": "object",
+          "description": "Map of 6 regional IDs to incumbent polling support (0-100)."
+        },
+        "budgetRates": {
+          "type": "object",
+          "description": "Map of 6 macroeconomic fiscal levers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-generated creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-generated update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "presidentName",
+        "party",
+        "advisor",
+        "status",
+        "termNumber",
+        "currentWeek",
+        "approval",
+        "treasuryBillions",
+        "gdpGrowth",
+        "inflation",
+        "unemployment",
+        "stability",
+        "congressSupport",
+        "internationalStanding",
+        "politicalCapital",
+        "campaignFunds",
+        "peakApproval",
+        "billsSignedCount",
+        "billsVetoedCount",
+        "crisesResolvedCount",
+        "electionsWon",
+        "activePolicyIds",
+        "regionSupport",
+        "budgetRates",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LegacyRecord": {
+      "title": "LegacyRecord",
+      "description": "Immutable Hall of Fame record of a completed presidential career.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "presidentName": {
+          "type": "string",
+          "description": "President name (1-60 chars)."
+        },
+        "party": {
+          "type": "string",
+          "enum": ["REFORMIST", "CENTRIST", "CONSERVATIVE"],
+          "description": "Political party alignment."
+        },
+        "termsServed": {
+          "type": "integer",
+          "description": "Number of terms served (1-2)."
+        },
+        "electionsWon": {
+          "type": "integer",
+          "description": "Number of presidential elections won (0-2)."
+        },
+        "peakApproval": {
+          "type": "number",
+          "description": "Peak approval rating achieved (0-100)."
+        },
+        "finalApproval": {
+          "type": "number",
+          "description": "Final approval rating on leaving office (0-100)."
+        },
+        "finalGdpGrowth": {
+          "type": "number",
+          "description": "Final annualized GDP growth (-15 to 15)."
+        },
+        "finalInflation": {
+          "type": "number",
+          "description": "Final annualized inflation (-5 to 25)."
+        },
+        "billsSignedCount": {
+          "type": "integer",
+          "description": "Bills signed into law (0-500)."
+        },
+        "crisesResolvedCount": {
+          "type": "integer",
+          "description": "Crises resolved (0-500)."
+        },
+        "legacyScore": {
+          "type": "integer",
+          "description": "Composite historical legacy score (0-1000)."
+        },
+        "legacyGrade": {
+          "type": "string",
+          "enum": ["S", "A", "B", "C", "D"],
+          "description": "Historical letter tier."
+        },
+        "legacyTitle": {
+          "type": "string",
+          "description": "Earned historical epithet (1-80 chars)."
+        },
+        "outcome": {
+          "type": "string",
+          "description": "Summary of how the administration concluded (1-80 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-generated timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "presidentName",
+        "party",
+        "termsServed",
+        "electionsWon",
+        "peakApproval",
+        "finalApproval",
+        "finalGdpGrowth",
+        "finalInflation",
+        "billsSignedCount",
+        "crisesResolvedCount",
+        "legacyScore",
+        "legacyGrade",
+        "legacyTitle",
+        "outcome",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/careers/{careerId}": {
+      "schema": { "$ref": "#/entities/CareerSnapshot" },
+      "description": "User-scoped presidential career save slots."
+    },
+    "/users/{userId}/legacyRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/LegacyRecord" },
+      "description": "User-scoped immutable Hall of Fame presidential legacy records."
+    }
+  }
+}
